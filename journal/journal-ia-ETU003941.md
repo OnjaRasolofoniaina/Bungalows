@@ -10,6 +10,7 @@
 | 1 | 13h | Assistant chatgpt, modèle GPT-6 Luna | correction requette Disponibilite.php | Gardée (explication) | Aucune, réécrit à ma façon dans `NOTES.md` | Essai à la main avec deux connexions | `46a2fa6` |
 | 2 | 13h12 | Assistant chatgpt, modèle GPT-6 Luna | tester sans le devoir du binome | gardée | code de teste et execution dans le terminale | essaie dans le temrinal avec la base de donnée | `46a2fa6` |
 | 3 | 15h13 | Assistant chatgpt, modèle GPT-6 Luna | tester automatiquement sans la partie R5 à R7 du binome personne A | Modifiée | le résultat donné erreur et on a déjà corriger | essaie dans terminal | `ab59a1e` |
+| 4 | 15h18 | Assistant chatgpt, modèle GPT-6 Luna | tester automatiquement sans la partie R5 à R7 du binome personne A | Gardée | test de R8 à R12 par le terminal | essaie dans terminal | `3162611` |
 
 ## Bilan personnel
 

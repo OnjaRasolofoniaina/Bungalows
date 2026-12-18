@@ -6,7 +6,8 @@ require __DIR__ . '/../vendor/autoload.php';
 use Bungalows\Base;
 use Bungalows\CalculTarif;
 
-$db = Base::ouvrir();
+$db = Base::enMemoire();
+$db->exec(file_get_contents(__DIR__ . '/../seed.sql'));
 
 function verifier(string $nom, array $attendu, array $obtenu): void
 {
@@ -62,7 +63,15 @@ verifier('Test A - aucune remise', [
 // TEST B : 7 nuits, remise longue durée
 $resultat = CalculTarif::calculer(
     $db,
-    fabriquerNuits(7, 190285), // Total : 1 332 000
+    [
+        ['date' => '2027-02-08', 'prix' => 180000, 'haute_saison' => false],
+        ['date' => '2027-02-09', 'prix' => 180000, 'haute_saison' => false],
+        ['date' => '2027-02-10', 'prix' => 180000, 'haute_saison' => false],
+        ['date' => '2027-02-11', 'prix' => 180000, 'haute_saison' => false],
+        ['date' => '2027-02-12', 'prix' => 216000, 'haute_saison' => false],
+        ['date' => '2027-02-13', 'prix' => 216000, 'haute_saison' => false],
+        ['date' => '2027-02-14', 'prix' => 180000, 'haute_saison' => false],
+    ],
     'inconnu@exemple.mg',
     '2026-12-18',
     '2027-02-08',
@@ -70,9 +79,9 @@ $resultat = CalculTarif::calculer(
 );
 
 verifier('Test B - longue durée', [
-    'sous_total' => 1331995,
+    'sous_total' => 1332000,
     'remise' => 133200,
-    'net' => 1198795,
+    'net' => 1198800,
     'taxe' => 28000,
     'acompte' => 360000
 ], $resultat);

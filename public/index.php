@@ -5,7 +5,6 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
-use Bungalows\Disponibilite;
 use Bungalows\Validator;
 use Bungalows\Devis;
 
@@ -43,6 +42,7 @@ function demande(): array
         'depart' => (string) $d->depart,
         'adultes' => (int) $d->adultes,
         'enfants' => (int) $d->enfants,
+        'jour' => (string) $d->jour,
     ];
 }
 
@@ -57,30 +57,24 @@ Flight::route('GET /', fn () => page());
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus
-Flight::route('POST /devis', function () {
+Flight::route('POST /devis', function (): void {
     $db = Base::ouvrir();
     $saisie = demande();
-    $validator = new Validator($saisie);
+    $jour = jourDuFormulaire();
+    $validator = new Validator($db, $saisie, $jour);
     $erreurs = $validator->erreurs();
 
-    if ($erreurs) {
+    if ($erreurs !== []) {
         $resultat = ['erreurs' => $erreurs];
     } else {
-        $devis = new Devis($db, $saisie);
+        $devis = new Devis($db, $saisie, $jour);
         $resultat = $devis->calculer();
     }
 
-    page(['saisie' => $saisie, 'resultat' => $resultat]);
+    page(['saisie' => $saisie, 'jour' => $jour, 'resultat' => $resultat]);
 });
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
 
-//disponnibilité : 
-    $disponible = Disponibilite::verifier(
-        $db,
-        $demande['id_bungalow'],
-        $demande['arrivee'],
-        $demande['depart']
-    );
 
 Flight::start();

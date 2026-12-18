@@ -19,7 +19,10 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|---|---|---|
 | 0 | 18/12 à 15h05  | 1 | validation des dates | `2e35207` | R1  dates OK | oublie de routes dans index.php |
 | 1 | 18/12 à 15h30| 1 | Capacité du bungalow | `eec2acc` | R3 capacité OK | test capacité OK aucune regression sur les dates|
-| 2 | | | | | | |
+| 2 | 18/12 à 16H | 1 | encadre les personnes et durée | `8cbb011` | R4 validé pour absence d'adulte et durée sup | controle de presence d'adulte et limite de trente nuits conforme ax regles |
+| 3 | 18/12 à 16H30 | 2 |  | | | |
+| 3 | | | | | | |
+| 3 | | | | | | |
 | 3 | | | | | | |
 
 ## Relectures croisées
@@ -36,6 +39,6 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
+| 1 | `niveau-1` | ffdb27787cd9e6a63f451c303ec74eded9082a4b |
 | 2 | `niveau-2` | |
 | 3 | `niveau-3` | |

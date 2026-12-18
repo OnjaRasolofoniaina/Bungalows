@@ -8,6 +8,7 @@ use Bungalows\Base;
 use Bungalows\Disponibilite;
 use Bungalows\Validator;
 use Bungalows\Devis;
+use Bungalows\Devis;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -66,8 +67,8 @@ Flight::route('POST /devis', function () {
     if ($erreurs) {
         $resultat = ['erreurs' => $erreurs];
     } else {
-        $devis = new Devis($db, $saisie);
-        $resultat = $devis->calculer();
+        // Calcul du devis à implémenter
+        $resultat = [];
     }
 
     page(['saisie' => $saisie, 'resultat' => $resultat]);

@@ -58,12 +58,37 @@ Flight::route('GET /', fn () => page());
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
 
-//disponnibilité : 
-    $disponible = Disponibilite::verifier(
-        $db,
-        $demande['id_bungalow'],
-        $demande['arrivee'],
-        $demande['depart']
-    );
+    Flight::route('POST /devis', function (): void {
+    $db = Base::ouvrir();
+    $d = demande();
+
+        //Vérification de la disponibilité
+        $disponible = Disponibilite::verifier(
+            $db,
+            $d['id_bungalow'],
+            $d['arrivee'],
+            $d['depart']
+        );
+
+        if (!$disponible) {
+            page([
+                'saisie' => $d,
+                'message' => [
+                    'type' => 'erreur',
+                    'texte' => 'Désolé, ce bungalow est indisponible pour les dates choisies.'
+                ]
+            ]);
+            return;
+        }
+
+        page([
+            'saisie' => $d,
+            'message' => [
+                'type' => 'ok',
+                'texte' => 'Bonne nouvelle ! Ce bungalow est disponible pour les dates choisies.'
+            ]
+        ]);
+    });
 
 Flight::start();
+

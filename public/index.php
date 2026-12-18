@@ -75,5 +75,49 @@ Flight::route('POST /devis', function () {
 });
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
+Flight::route('POST /annuler/@id', function ($id) {
+    $db = Base::ouvrir();
+    $jour = jourDuFormulaire();
+    $message = [];
+
+    $stmt = $db->prepare("SELECT * FROM reservation WHERE id = ?");
+    $stmt->execute([$id]);
+    $reservation = $stmt->fetch();
+
+    // R13: Contrôle du statut et de la date
+    if (!$reservation) {
+        $message = ['type' => 'erreur', 'texte' => "La réservation #$id n'existe pas."];
+    } elseif ($reservation['statut'] !== 'CONFIRMEE') {
+        $message = ['type' => 'erreur', 'texte' => "La réservation #$id a déjà été annulée ou est dans un état ne permettant pas l'annulation."];
+    } elseif ($jour >= $reservation['arrivee']) {
+        $message = ['type' => 'erreur', 'texte' => "Impossible d'annuler un séjour qui est déjà commencé ou passé."];
+    } else {
+        // R14: Calcul du remboursement
+        $dateAnnulation = new DateTime($jour);
+        $dateArrivee = new DateTime($reservation['arrivee']);
+        $delai = $dateAnnulation->diff($dateArrivee)->days;
+        $verse = $reservation['verse'];
+        $remboursement = 0;
+
+        if ($delai > 30) {
+            $remboursement = $verse; // 100%
+        } elseif ($delai >= 15) {
+            $remboursement = $verse * 0.5; // 50%
+        }
+        // Moins de 15 jours, remboursement reste à 0
+
+        $penalite = $verse - $remboursement;
+
+        // Persistance en base de données
+        $updateStmt = $db->prepare(
+            "UPDATE reservation SET statut = 'ANNULEE', penalite = ?, remboursement = ? WHERE id = ?"
+        );
+        $updateStmt->execute([$penalite, $remboursement, $id]);
+
+        $message = ['type' => 'ok', 'texte' => "La réservation #$id a bien été annulée. Remboursement : $remboursement Ar, Pénalité : $penalite Ar."];
+    }
+
+    page(['message' => $message]);
+});
 
 Flight::start();

@@ -7,6 +7,7 @@ require __DIR__ . '/../vendor/autoload.php';
 use Bungalows\Base;
 use Bungalows\Validator;
 use Bungalows\Devis;
+use Bungalows\Devis;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -69,6 +70,8 @@ Flight::route('POST /devis', function (): void {
     } else {
         $devis = new Devis($db, $saisie, $jour);
         $resultat = $devis->calculer();
+        // Calcul du devis à implémenter
+        $resultat = [];
     }
 
     page(['saisie' => $saisie, 'jour' => $jour, 'resultat' => $resultat]);

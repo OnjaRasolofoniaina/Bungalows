@@ -24,6 +24,7 @@ class Validator
         );
 
         $erreurs = array_merge($erreurs, $this->validerCapacite());
+        $erreurs = array_merge($erreurs, $this->validerOccupation());
 
         return $erreurs;
     }
@@ -47,6 +48,30 @@ class Validator
 
         return [];
     }
+
+    private function validerOccupation(): array
+    {
+        $erreurs = [];
+
+        if ($this->saisie['adultes'] < 1) {
+            $erreurs[] = "Il doit y avoir au moins un adulte.";
+        }
+
+        try {
+            $arrivee = new \DateTime($this->saisie['arrivee']);
+            $depart = new \DateTime($this->saisie['depart']);
+            $duree = $depart->diff($arrivee)->days;
+
+            if ($duree > 30) {
+                $erreurs[] = "Le séjour ne peut pas dépasser 30 nuits.";
+            }
+        } catch (\Exception $e) {
+            // Géré par validateDates
+        }
+
+        return $erreurs;
+    }
+
     /**
      * @param string $date
      * @return bool

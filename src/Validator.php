@@ -4,8 +4,49 @@ declare(strict_types=1);
 
 namespace Bungalows;
 
+use Bungalows\Base;
+
 class Validator
 {
+    private array $saisie;
+
+    public function __construct(array $saisie)
+    {
+        $this->saisie = $saisie;
+    }
+
+    public function erreurs(): array
+    {
+        $erreurs = $this->validateDates(
+            $this->saisie['arrivee'],
+            $this->saisie['depart'],
+            date('Y-m-d') // Simule la date du jour
+        );
+
+        $erreurs = array_merge($erreurs, $this->validerCapacite());
+
+        return $erreurs;
+    }
+
+    private function validerCapacite(): array
+    {
+        $db = Base::ouvrir();
+        $stmt = $db->prepare('SELECT capacite FROM bungalow WHERE id = :id');
+        $stmt->execute([':id' => $this->saisie['id_bungalow']]);
+        $capacite = $stmt->fetchColumn();
+
+        if ($capacite === false) {
+            return ["Bungalow non trouvé."];
+        }
+
+        $occupation = $this->saisie['adultes'] + ceil($this->saisie['enfants'] / 2);
+
+        if ($occupation > $capacite) {
+            return ["La capacité du bungalow est dépassée."];
+        }
+
+        return [];
+    }
     /**
      * @param string $date
      * @return bool
@@ -29,7 +70,7 @@ class Validator
      * @param string $dateJour Date du jour au format AAAA-MM-JJ.
      * @return array Tableau de messages d'erreur.
      */
-    public function validateDates(string $arrivee, string $depart, string $dateJour): array
+    private function validateDates(string $arrivee, string $depart, string $dateJour): array
     {
         $errors = [];
 

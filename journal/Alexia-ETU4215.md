@@ -17,8 +17,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 0 | 18/12 à 15h05  | 1 | validation des dates | `2e35207` | R1  dates OK | oublie deu route dans index.php |
-| 1 | | | | | | |
+| 0 | 18/12 à 15h05  | 1 | validation des dates | `2e35207` | R1  dates OK | oublie de routes dans index.php |
+| 1 | 18/12 à 15h30| 1 | Capacité du bungalow | `eec2acc` | R3 capacité OK | test capacité OK aucune regression sur les dates|
 | 2 | | | | | | |
 | 3 | | | | | | |
 

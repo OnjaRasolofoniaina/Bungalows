@@ -22,44 +22,13 @@ final class Devis
         $prixBase = $requete->fetchColumn();
 
         if ($prixBase === false) {
-            throw new RuntimeException('Le bungalow sélectionné n’existe pas.');
+            throw new RuntimeException('Le bungalow sélectionné n’existe pas. Devrait être attrapé par le Validator.');
         }
 
         $nuits = array_map(
             fn (string $date): array => $this->tariferNuit($date, (int) $prixBase),
             Dates::nuits($this->saisie['arrivee'], $this->saisie['depart'])
         );
-
-        $nombreNuits = count($nuits);
-        $nuitsNoel = array_filter(
-            $nuits,
-            static function (array $nuit): bool {
-                $moisJour = substr($nuit['date'], 5);
-                return $moisJour >= '12-24' || $moisJour <= '01-01';
-            }
-        ) !== [];
-        $hauteSaison = array_filter(
-            $nuits,
-            static fn (array $nuit): bool => $nuit['haute_saison']
-        ) !== [];
-        $nuitsMinimum = $nuitsNoel ? 5 : ($hauteSaison ? 3 : 1);
-        $erreurs = [];
-
-        if ($nombreNuits < $nuitsMinimum) {
-            $erreurs[] = "Le séjour doit compter au moins {$nuitsMinimum} nuits.";
-        }
-        if (!Disponibilite::verifier(
-            $this->db,
-            (int) $this->saisie['id_bungalow'],
-            $this->saisie['arrivee'],
-            $this->saisie['depart']
-        )) {
-            $erreurs[] = 'Le bungalow est indisponible pour les dates choisies.';
-        }
-
-        if ($erreurs !== []) {
-            return ['erreurs' => $erreurs];
-        }
 
         $calcul = CalculTarif::calculer(
             $this->db,
@@ -78,6 +47,7 @@ final class Devis
             : ['Remise', 'Aucune'];
 
         return [
+            'reservable' => true, // Ajout de la clé reservable
             'lignes' => [
                 ['Nombre de nuits', (string) $calcul['nuits']],
                 ['Sous-total', $calcul['sous_total']],
@@ -114,7 +84,7 @@ final class Devis
         ];
     }
 
-    private static function coefficientSaison(string $date): int
+    public static function coefficientSaison(string $date): int
     {
         $moisJour = substr($date, 5);
 
@@ -134,64 +104,5 @@ final class Devis
         }
 
         return 100;
-    }
-}
-class Devis
-{
-    private \PDO $db;
-    private array $saisie;
-    private array $bungalow;
-
-    public function __construct(\PDO $db, array $saisie)
-    {
-        $this->db = $db;
-        $this->saisie = $saisie;
-
-        $stmt = $this->db->prepare('SELECT * FROM bungalow WHERE id = :id');
-        $stmt->execute([':id' => $this->saisie['id_bungalow']]);
-        $this->bungalow = $stmt->fetch();
-    }
-
-    public function calculer(): array
-    {
-        $detail = [];
-        $total = 0;
-        $dateCourante = new \DateTime($this->saisie['arrivee']);
-        $dateDepart = new \DateTime($this->saisie['depart']);
-
-        while ($dateCourante < $dateDepart) {
-            $prixNuit = (float)$this->bungalow['prix_base'];
-            $saisonInfo = Validator::getSaisonInfo($dateCourante);
-
-            // R6: Majoration Haute Saison
-            if ($saisonInfo['haute_saison']) {
-                $prixNuit *= 1.5; // +50%
-            }
-
-            // R6: Majoration Week-end (vendredi ou samedi)
-            $jourSemaine = (int)$dateCourante->format('N'); // 5 pour Vendredi, 6 pour Samedi
-            if ($jourSemaine === 5 || $jourSemaine === 6) {
-                $prixNuit *= 1.25; // +25%
-            }
-
-            $detail[] = [
-                'date' => $dateCourante->format('Y-m-d'),
-                'prix' => round($prixNuit),
-                'haute_saison' => $saisonInfo['haute_saison']
-            ];
-
-            $total += round($prixNuit);
-            $dateCourante->modify('+1 day');
-        }
-
-        // R7: Format de sortie
-        return [
-            'lignes' => [
-                ['Séjour pour ' . $this->saisie['adultes'] . ' adulte(s) et ' . $this->saisie['enfants'] . ' enfant(s)', '' ],
-                ['Prix total du séjour', (int)$total],
-            ],
-            'detail' => array_map(fn($d) => [$d['date'], $d['prix']], $detail),
-            'reservable' => true
-        ];
     }
 }

@@ -7,7 +7,6 @@ require __DIR__ . '/../vendor/autoload.php';
 use Bungalows\Base;
 use Bungalows\Validator;
 use Bungalows\Devis;
-use Bungalows\Devis;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -70,8 +69,6 @@ Flight::route('POST /devis', function (): void {
     } else {
         $devis = new Devis($db, $saisie, $jour);
         $resultat = $devis->calculer();
-        // Calcul du devis à implémenter
-        $resultat = [];
     }
 
     page(['saisie' => $saisie, 'jour' => $jour, 'resultat' => $resultat]);
@@ -96,8 +93,8 @@ Flight::route('POST /annuler/@id', function ($id) {
         $message = ['type' => 'erreur', 'texte' => "Impossible d'annuler un séjour qui est déjà commencé ou passé."];
     } else {
         // R14: Calcul du remboursement
-        $dateAnnulation = new DateTime($jour);
-        $dateArrivee = new DateTime($reservation['arrivee']);
+        $dateAnnulation = new \DateTime($jour);
+        $dateArrivee = new \DateTime($reservation['arrivee']);
         $delai = $dateAnnulation->diff($dateArrivee)->days;
         $verse = $reservation['verse'];
         $remboursement = 0;
